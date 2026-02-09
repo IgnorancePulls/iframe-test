@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Clipboard Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            padding: 20px;
+            background: white;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover { background: #45a049; }
+        button:active { background: #3d8b40; }
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: none;
+        }
+        .status.show { display: block; }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 Clipboard Test</h1>
+    <input type="text" id="textInput" value="Hello from iframe! 🎉" placeholder="Enter text to copy">
+    <div>
+        <button onclick="copyToClipboard()">Copy to Clipboard</button>
+        <button onclick="testAPI()">Test API</button>
+    </div>
+    <div id="status" class="status"></div>
+</div>
+
+<script>
+    console.log('Clipboard test loaded');
+    console.log('navigator.clipboard available:', !!navigator.clipboard);
+
+    function showStatus(message, isSuccess) {
+        const statusDiv = document.getElementById('status');
+        statusDiv.textContent = message;
+        statusDiv.className = 'status show ' + (isSuccess ? 'success' : 'error');
+    }
+
+    async function copyToClipboard() {
+        const text = document.getElementById('textInput').value;
+        console.log('Attempting to copy:', text);
+
+        try {
+            await navigator.clipboard.writeText(text);
+            showStatus('✅ Copied: "' + text + '"', true);
+            console.log('Copy successful!');
+        } catch (err) {
+            showStatus('❌ Failed: ' + err.message, false);
+            console.error('Copy failed:', err);
+        }
+    }
+
+    function testAPI() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            showStatus('✅ Clipboard API available!', true);
+            console.log('Clipboard API: AVAILABLE');
+        } else {
+            showStatus('❌ Clipboard API NOT available', false);
+            console.log('Clipboard API: NOT AVAILABLE');
+        }
+    }
+
+    // Log on load
+    window.addEventListener('load', () => {
+        console.log('Page loaded. Clipboard available:', !!navigator.clipboard);
+    });
+</script>
+</body>
+</html>
